@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Security Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- ALERT TOASTS -->
+<div class="alert-panel" id="alertPanel"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">
+      <h1>CYBERSHIELD</h1>
+      <p>SECURITY ANALYSIS PLATFORM</p>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"><div class="dot"></div> SYSTEMS ONLINE</div>
+    <div class="alert-counter" id="alertCounter" onclick="switchTab('alerts')">0 ALERTS</div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="tab-btn active" onclick="switchTab('overview')" id="tab-overview">
+    <span class="tab-icon">⬡</span> OVERVIEW
+  </button>
+  <button class="tab-btn" onclick="switchTab('linkcheck')" id="tab-linkcheck">
+    <span class="tab-icon">🔗</span> LINK SCANNER
+  </button>
+  <button class="tab-btn" onclick="switchTab('password')" id="tab-password">
+    <span class="tab-icon">🔑</span> PASSWORD AUDIT
+  </button>
+  <button class="tab-btn" onclick="switchTab('crypto')" id="tab-crypto">
+    <span class="tab-icon">🔒</span> ENCRYPTION
+  </button>
+  <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+    <span class="tab-icon">📋</span> HISTORY
+  </button>
+  <button class="tab-btn" onclick="switchTab('alerts')" id="tab-alerts">
+    <span class="tab-icon">⚠️</span> ALERTS
+  </button>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW TAB -->
+  <div class="tab-panel active" id="panel-overview">
+    <div class="overview-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-scans" style="color:var(--cyan)">0</div>
+        <div class="stat-label">TOTAL SCANS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-threats" style="color:var(--red)">0</div>
+        <div class="stat-label">THREATS FOUND</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-safe" style="color:var(--green)">0</div>
+        <div class="stat-label">CLEAN CHECKS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-enc" style="color:var(--purple)">0</div>
+        <div class="stat-label">ENCRYPTED</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🚀 QUICK SCAN</div>
+      <div class="input-group">
+        <input type="text" id="quickInput" placeholder="Enter URL or password to analyze..." />
+        <button class="btn" onclick="quickScan()">SCAN</button>
+      </div>
+      <div id="quickResult" class="result-box"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📡 RECENT ACTIVITY</div>
+      <div id="recentActivity">
+        <div class="empty-state">
+          <div class="empty-icon">📡</div>
+          No activity yet. Start scanning to see results here.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINK SCANNER TAB -->
+  <div class="tab-panel" id="panel-linkcheck">
+    <div class="panel">
+      <div class="panel-title">🔗 DANGEROUS LINK ANALYZER</div>
+      <p style="color:var(--text3);font-family:'Share Tech Mono',monospace;font-size:11px;margin-bottom:16px;">
+        Analyzes URLs for phishing patterns, suspicious TLDs, obfuscation techniques, known malware patterns, and redirect chains.
+      </p>
+      <div class="input-group">
+        <input type="text" id="linkInput" placeholder="https://example.com/path?query=value" />
+        <button class="btn" onclick="scanLink()">ANALYZE</button>
+      </div>
+      <div class="scanning" id="linkScanning">
+        <div class="scan-dots"><span></span><span></span><span></span></div>
+        SCANNING URL...
+      </div>
+      <div id="linkResult" class="result-box"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🎯 BATCH SCAN</div>
+      <textarea id="batchLinks" placeholder="Paste multiple URLs, one per line..."></textarea>
+      <div style="margin-top:10px;">
+        <button class="btn" onclick="batchScan()">SCAN ALL URLS</button>
+      </div>
+      <div id="batchResult" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- PASSWORD TAB -->
+  <div class="tab-panel" id="panel-password">
+    <div class="panel">
+      <div class="panel-title">🔑 PASSWORD STRENGTH AUDITOR</div>
+      <div class="input-group" style="position:relative;">
+        <input type="password" id="passInput" placeholder="Enter password to analyze..." oninput="analyzePassword()" />
+        <button class="btn" onclick="togglePassVis()">SHOW</button>
+        <button class="btn btn-green" onclick="generatePassword()">GENERATE</button>
+      </div>
+      <div class="strength-bar-wrap">
+        <div class="strength-bar" id="strengthBar"></div>
+      </div>
+      <div class="strength-label" id="strengthLabel">Waiting for input...</div>
+      <div class="criteria-list" id="criteriaList">
+        <div class="criteria-item" id="c-len"><span class="chk">○</span> Min 12 characters</div>
+        <div class="criteria-item" id="c-upper"><span class="chk">○</span> Uppercase letters</div>
+        <div class="criteria-item" id="c-lower"><span class="chk">○</span> Lowercase letters</div>
+        <div class="criteria-item" id="c-num"><span class="chk">○</span> Numbers (0-9)</div>
+        <div class="criteria-item" id="c-sym"><span class="chk">○</span> Special symbols</div>
+        <div class="criteria-item" id="c-nocommon"><span class="chk">○</span> Not a common password</div>
+        <div class="criteria-item" id="c-nodesk"><span class="chk">○</span> No keyboard patterns</div>
+        <div class="criteria-item" id="c-norepeats"><span class="chk">○</span> No repeated chars</div>
+      </div>
+      <div id="passResult" class="result-box" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🎲 PASSWORD GENERATOR</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+        <label style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);">
+          LENGTH: <span id="lenDisplay">16</span>
+          <input type="range" id="lenRange" min="8" max="64" value="16" oninput="updateLen()" style="margin-left:10px;vertical-align:middle;accent-color:var(--cyan);">
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="genUpper" checked style="accent-color:var(--cyan)"> UPPERCASE
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="genNums" checked style="accent-color:var(--cyan)"> NUMBERS
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="genSyms" checked style="accent-color:var(--cyan)"> SYMBOLS
+        </label>
+      </div>
+      <button class="btn btn-full" onclick="generateAndShow()">⚡ GENERATE STRONG PASSWORD</button>
+      <div id="genResult" class="result-box result-info" style="margin-top:14px;word-break:break-all;font-size:15px;letter-spacing:2px;"></div>
+    </div>
+  </div>
+
+  <!-- ENCRYPTION TAB -->
+  <div class="tab-panel" id="panel-crypto">
+    <div class="panel">
+      <div class="panel-title">🔒 ENCRYPTION / DECRYPTION ENGINE</div>
+      <div style="margin-bottom:14px;">
+        <div class="enc-label">ALGORITHM</div>
+        <select class="algo-select" id="algoSelect">
+          <option value="aes">AES-256 (Advanced Encryption Standard)</option>
+          <option value="base64">Base64 Encoding</option>
+          <option value="rot13">ROT13 Cipher</option>
+          <option value="caesar">Caesar Cipher</option>
+          <option value="xor">XOR Cipher</option>
+          <option value="vigenere">Vigenère Cipher</option>
+          <option value="binary">Binary Encoding</option>
+          <option value="hex">Hexadecimal Encoding</option>
+        </select>
+      </div>
+
+      <div id="keyGroup" style="margin-bottom:14px;">
+        <div class="enc-label">SECRET KEY / PASSPHRASE</div>
+        <input type="text" id="cryptoKey" placeholder="Enter your secret key..." style="width:100%;" />
+      </div>
+
+      <div id="shiftGroup" style="margin-bottom:14px;display:none;">
+        <div class="enc-label">SHIFT VALUE (1-25)</div>
+        <input type="text" id="shiftVal" placeholder="e.g. 13" value="13" style="width:100%;max-width:200px;" />
+      </div>
+
+      <div class="enc-grid">
+        <div class="enc-side">
+          <div class="enc-label">PLAINTEXT (INPUT)</div>
+          <textarea id="cryptoInput" placeholder="Enter text to encrypt or decrypt..." style="width:100%;height:120px;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-green" onclick="doEncrypt()">🔒 ENCRYPT</button>
+            <button class="btn btn-danger" onclick="doDecrypt()">🔓 DECRYPT</button>
+          </div>
+        </div>
+        <div class="enc-side">
+          <div class="enc-label">OUTPUT</div>
+          <div class="output-area">
+            <textarea id="cryptoOutput" placeholder="Result appears here..." style="width:100%;height:120px;" readonly></textarea>
+            <button class="copy-btn" onclick="copyOutput()">COPY</button>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn" onclick="swapCrypto()">⇄ SWAP INPUT/OUTPUT</button>
+          </div>
+        </div>
+      </div>
+      <div id="cryptoResult" class="result-box result-info" style="margin-top:14px;display:none;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">ℹ️ ALGORITHM DETAILS</div>
+      <div id="algoInfo" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text2);line-height:1.8;"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div class="tab-panel" id="panel-history">
+    <div class="panel">
+      <div class="panel-title">📋 SCAN HISTORY</div>
+      <div class="history-filters">
+        <button class="filter-btn active" onclick="filterHistory('all',this)">ALL</button>
+        <button class="filter-btn" onclick="filterHistory('link',this)">LINK SCANS</button>
+        <button class="filter-btn" onclick="filterHistory('password',this)">PASSWORDS</button>
+        <button class="filter-btn" onclick="filterHistory('crypto',this)">ENCRYPTION</button>
+        <button class="filter-btn" onclick="filterHistory('danger',this)">THREATS ONLY</button>
+        <button class="filter-btn btn-danger" style="margin-left:auto;" onclick="clearHistory()">CLEAR ALL</button>
+      </div>
+      <div id="historyList">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          No history yet. Perform scans to build your activity log.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTS TAB -->
+  <div class="tab-panel" id="panel-alerts">
+    <div class="panel">
+      <div class="panel-title">⚠️ SECURITY ALERTS</div>
+      <div id="alertsList">
+        <div class="empty-state">
+          <div class="empty-icon">✅</div>
+          No alerts. System is secure.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>
